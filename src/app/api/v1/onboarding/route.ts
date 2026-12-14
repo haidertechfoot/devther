@@ -77,6 +77,18 @@ export async function POST(req: Request) {
         }
       }
 
+      const superAdminEmail = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+      if (superAdminEmail && session.user.email?.toLowerCase() === superAdminEmail) {
+        const superAdminRole = await prisma.role.findUnique({ where: { name: "SUPER_ADMIN" } });
+        if (superAdminRole) {
+          await prisma.userRole.upsert({
+            where: { userId_roleId: { userId: session.user.id, roleId: superAdminRole.id } },
+            update: {},
+            create: { userId: session.user.id, roleId: superAdminRole.id },
+          });
+        }
+      }
+
       return upserted;
     });
 

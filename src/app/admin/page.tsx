@@ -40,7 +40,7 @@ async function AdminLoader() {
     );
   }
 
-  const [users, posts, jobs, pendingReports, reports, pendingOrgs, pendingUnis, auditLogs] =
+  const [userCount, postCount, jobs, pendingReports, reports, pendingOrgs, pendingUnis, auditLogs, users, roles, communities, posts, comments] =
     await Promise.all([
       prisma.user.count(),
       prisma.post.count(),
@@ -54,6 +54,39 @@ async function AdminLoader() {
       prisma.organization.findMany({ where: { verified: false }, take: 20 }),
       prisma.university.findMany({ where: { verified: false }, take: 20 }),
       prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 25 }),
+      prisma.user.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 100,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          status: true,
+          profile: { select: { username: true } },
+          roles: { select: { role: { select: { id: true, name: true } } } },
+        },
+      }),
+      prisma.role.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+      prisma.community.findMany({
+        orderBy: { name: "asc" },
+        take: 100,
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          moderators: { select: { userId: true, user: { select: { name: true, email: true } } } },
+        },
+      }),
+      prisma.post.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        select: { id: true, title: true, author: { select: { name: true, email: true } } },
+      }),
+      prisma.comment.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        select: { id: true, content: true, author: { select: { name: true, email: true } } },
+      }),
     ]);
 
   return (
@@ -61,7 +94,7 @@ async function AdminLoader() {
       <PlatformShellNav user={user} />
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
         <AdminClient
-          metrics={{ users, posts, jobs, pendingReports }}
+          metrics={{ users: userCount, posts: postCount, jobs, pendingReports }}
           initialReports={reports.map((r) => ({
             ...r,
             createdAt: r.createdAt.toISOString(),
@@ -73,6 +106,11 @@ async function AdminLoader() {
             ...a,
             createdAt: a.createdAt.toISOString(),
           }))}
+          users={users}
+          roles={roles}
+          communities={communities}
+          posts={posts}
+          comments={comments}
         />
       </main>
     </div>

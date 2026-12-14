@@ -12,25 +12,53 @@ export function AdminClient({
   initialOrgs,
   initialUnis,
   auditLogs,
+  users,
+  roles,
+  communities,
+  posts,
+  comments,
 }: {
   metrics: { users: number; posts: number; jobs: number; pendingReports: number };
   initialReports: any[];
   initialOrgs: any[];
   initialUnis: any[];
   auditLogs: any[];
+  users: any[];
+  roles: any[];
+  communities: any[];
+  posts: any[];
+  comments: any[];
 }) {
   const router = useRouter();
   const [reports, setReports] = useState(initialReports);
   const [orgs, setOrgs] = useState(initialOrgs);
   const [unis, setUnis] = useState(initialUnis);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [roleSelections, setRoleSelections] = useState<Record<string, string>>({});
+  const [moderatorSelections, setModeratorSelections] = useState<Record<string, string>>({});
 
   const act = async (payload: {
-    actionType: "RESOLVE_REPORT" | "VERIFY_ORG" | "VERIFY_UNI";
-    id: string;
-    status?: "RESOLVED" | "DISMISSED";
+    actionType:
+      | "RESOLVE_REPORT"
+      | "VERIFY_ORG"
+      | "VERIFY_UNI"
+      | "ASSIGN_ROLE"
+      | "REMOVE_ROLE"
+      | "SET_USER_STATUS"
+      | "DELETE_POST"
+      | "DELETE_COMMENT"
+      | "ADD_COMMUNITY_MODERATOR"
+      | "REMOVE_COMMUNITY_MODERATOR";
+    id?: string;
+    userId?: string;
+    roleName?: string;
+    status?: "RESOLVED" | "DISMISSED" | "ACTIVE" | "SUSPENDED";
+    communityId?: string;
+    targetId?: string;
+    note?: string;
   }) => {
-    setBusyId(payload.id);
+    const busyKey = payload.id || payload.userId || payload.targetId || payload.communityId || "admin";
+    setBusyId(busyKey);
     try {
       const res = await fetch("/api/v1/admin/reports", {
         method: "PATCH",
@@ -243,6 +271,246 @@ export function AdminClient({
             ))}
           </div>
         )}
+      </div>
+
+      <div className="grid xl:grid-cols-2 gap-6">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
+          <div>
+            <h2 className="text-base font-semibold">User &amp; Role Administration</h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Only platform administrators can change roles or account status.
+            </p>
+          </div>
+          {users.length === 0 ? (
+            <p className="text-xs text-muted-foreground">No registered users.</p>
+          ) : (
+            <div className="space-y-2 max-h-[420px] overflow-y-auto">
+              {users.map((account: any) => {
+                const accountRoles = account.roles.map((entry: any) => entry.role.name);
+                const selectedRole = roleSelections[account.id] || roles[0]?.name || "MEMBER";
+                return (
+                  <div key={account.id} className="rounded-xl border border-border p-3 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold truncate">{account.name}</div>
+                        <div className="text-[11px] mono text-muted-foreground truncate">
+                          {account.email}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground mt-1">
+                          {accountRoles.join(", ") || "No role"} · {account.status}
+                        </div>
+                      </div>
+                      <Badge
+                        variant={
+                          account.status === "SUSPENDED" ? "destructive" : "success"
+                        }
+                      >
+                        {account.status}
+                      </Badge>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={selectedRole}
+                        onChange={(event) =>
+                          setRoleSelections((prev) => ({
+                            ...prev,
+                            [account.id]: event.target.value,
+                          }))
+                        }
+                        className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                      >
+                        {roles.map((role: any) => (
+                          <option key={role.id} value={role.name}>
+                            {role.name}
+                          </option>
+                        ))}
+                      </select>
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() =>
+                          act({
+                            actionType: "ASSIGN_ROLE",
+                            userId: account.id,
+                            roleName: selectedRole,
+                          })
+                        }
+                      >
+                        Assign
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          act({
+                            actionType: "REMOVE_ROLE",
+                            userId: account.id,
+                            roleName: selectedRole,
+                          })
+                        }
+                      >
+                        Remove
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={
+                          account.status === "SUSPENDED" ? "outline" : "destructive"
+                        }
+                        onClick={() =>
+                          act({
+                            actionType: "SET_USER_STATUS",
+                            userId: account.id,
+                            status:
+                              account.status === "SUSPENDED" ? "ACTIVE" : "SUSPENDED",
+                          })
+                        }
+                      >
+                        {account.status === "SUSPENDED" ? "Reactivate" : "Suspend"}
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
+          <div>
+            <h2 className="text-base font-semibold">Community Moderators</h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Assign or remove moderators for a specific community.
+            </p>
+          </div>
+          {communities.length === 0 ? (
+            <p className="text-xs text-muted-foreground">No communities created.</p>
+          ) : (
+            <div className="space-y-3 max-h-[420px] overflow-y-auto">
+              {communities.map((community: any) => (
+                <div key={community.id} className="rounded-xl border border-border p-3 space-y-2">
+                  <div className="text-sm font-semibold">{community.name}</div>
+                  <div className="text-[11px] mono text-muted-foreground">
+                    c/{community.slug}
+                  </div>
+                  <select
+                    value={moderatorSelections[community.id] || ""}
+                    onChange={(event) =>
+                      setModeratorSelections((prev) => ({
+                        ...prev,
+                        [community.id]: event.target.value,
+                      }))
+                    }
+                    className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
+                  >
+                    <option value="">Select user</option>
+                    {users.map((account: any) => (
+                      <option key={account.id} value={account.id}>
+                        {account.name} · {account.email}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!moderatorSelections[community.id]}
+                      onClick={() =>
+                        act({
+                          actionType: "ADD_COMMUNITY_MODERATOR",
+                          communityId: community.id,
+                          userId: moderatorSelections[community.id],
+                        })
+                      }
+                    >
+                      Add moderator
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      disabled={!moderatorSelections[community.id]}
+                      onClick={() =>
+                        act({
+                          actionType: "REMOVE_COMMUNITY_MODERATOR",
+                          communityId: community.id,
+                          userId: moderatorSelections[community.id],
+                        })
+                      }
+                    >
+                      Remove selected
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="grid xl:grid-cols-2 gap-6">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+          <h2 className="text-base font-semibold">Posts</h2>
+          {posts.length === 0 ? (
+            <p className="text-xs text-muted-foreground">No posts.</p>
+          ) : (
+            <div className="space-y-2 max-h-[360px] overflow-y-auto">
+              {posts.map((post: any) => (
+                <div
+                  key={post.id}
+                  className="rounded-xl border border-border p-3 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold truncate">{post.title}</div>
+                    <div className="text-[11px] text-muted-foreground truncate">
+                      by {post.author?.name}
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => act({ actionType: "DELETE_POST", targetId: post.id })}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+          <h2 className="text-base font-semibold">Comments</h2>
+          {comments.length === 0 ? (
+            <p className="text-xs text-muted-foreground">No comments.</p>
+          ) : (
+            <div className="space-y-2 max-h-[360px] overflow-y-auto">
+              {comments.map((comment: any) => (
+                <div
+                  key={comment.id}
+                  className="rounded-xl border border-border p-3 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs line-clamp-2">{comment.content}</p>
+                    <div className="text-[10px] text-muted-foreground mt-1">
+                      by {comment.author?.name}
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => act({ actionType: "DELETE_COMMENT", targetId: comment.id })}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
