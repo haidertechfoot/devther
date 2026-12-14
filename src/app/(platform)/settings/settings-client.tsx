@@ -9,6 +9,9 @@ import { Textarea } from "@/shared/ui/textarea";
 
 export function SettingsClient({
   user,
+  availableRoles,
+  currentRoles,
+  testingMode,
 }: {
   user: {
     name: string;
@@ -27,6 +30,9 @@ export function SettingsClient({
       visibility: string;
     } | null;
   };
+  availableRoles: string[];
+  currentRoles: string[];
+  testingMode: boolean;
 }) {
   const router = useRouter();
   const [name, setName] = useState(user.name);
@@ -41,11 +47,24 @@ export function SettingsClient({
   );
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [testRole, setTestRole] = useState(currentRoles[0] || "MEMBER");
+  const [testRoleKey, setTestRoleKey] = useState("");
+  const [roleError, setRoleError] = useState<string | null>(null);
+  const elevatedTestRoles = new Set([
+    "SUPER_ADMIN",
+    "PLATFORM_ADMIN",
+    "COMMUNITY_MOD",
+    "ORG_ADMIN",
+    "UNI_ADMIN",
+    "MENTOR",
+    "RECRUITER",
+  ]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setSaved(false);
+    setRoleError(null);
     try {
       const res = await fetch("/api/v1/profiles/me", {
         method: "PATCH",
@@ -59,11 +78,18 @@ export function SettingsClient({
           portfolio: portfolio || null,
           skills: skillsRaw.split(",").map((s) => s.trim()).filter(Boolean),
           visibility,
+          testRole: testingMode ? testRole : undefined,
+          testRoleKey: testingMode ? testRoleKey : undefined,
         }),
       });
       if (res.ok) {
         setSaved(true);
         router.refresh();
+      } else {
+        const data = await res.json();
+        if (data.message?.includes("role")) {
+          setRoleError(data.message);
+        }
       }
     } finally {
       setSaving(false);
@@ -138,6 +164,44 @@ export function SettingsClient({
             <Input value={portfolio} onChange={(e) => setPortfolio(e.target.value)} />
           </div>
         </div>
+
+        {testingMode && (
+          <div className="rounded-2xl border border-warning/40 bg-warning/10 p-6 space-y-3">
+            <div>
+              <h2 className="text-base font-semibold">Testing role</h2>
+              <p className="text-xs text-muted-foreground mt-1">
+                Optional testing role. Elevated roles require an administration key.
+              </p>
+            </div>
+            <select
+              value={testRole}
+              onChange={(event) => {
+                setTestRole(event.target.value);
+                setTestRoleKey("");
+              }}
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="MEMBER">Member</option>
+              {availableRoles
+                .filter((role) => role !== "MEMBER")
+                .map((role) => <option key={role} value={role}>{role}</option>)}
+            </select>
+            {elevatedTestRoles.has(testRole) && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold">Administration key</label>
+                <Input
+                  type="password"
+                  value={testRoleKey}
+                  onChange={(event) => setTestRoleKey(event.target.value)}
+                  placeholder="Enter administration key"
+                />
+              </div>
+            )}
+            {roleError && (
+              <p className="text-xs text-red-600 mt-2">{roleError}</p>
+            )}
+          </div>
+        )}
 
         <div className="flex items-center justify-between pt-2">
           {saved ? (

@@ -17,7 +17,19 @@ const updateProfileSchema = z.object({
   linkedin: z.string().max(200).optional().nullable(),
   portfolio: z.string().max(200).optional().nullable(),
   visibility: z.enum(["PUBLIC", "MEMBERS", "PRIVATE"]).optional(),
+  testRole: z.enum(["SUPER_ADMIN", "PLATFORM_ADMIN", "COMMUNITY_MOD", "ORG_ADMIN", "UNI_ADMIN", "MENTOR", "RECRUITER", "MEMBER", "STUDENT", "GRADUATE", "PROFESSIONAL"]).optional(),
+  testRoleKey: z.string().optional(),
 });
+
+const ELEVATED_TEST_ROLES = new Set([
+  "SUPER_ADMIN",
+  "PLATFORM_ADMIN",
+  "COMMUNITY_MOD",
+  "ORG_ADMIN",
+  "UNI_ADMIN",
+  "MENTOR",
+  "RECRUITER",
+]);
 
 export async function GET(req: Request) {
   const session = await getSession();
@@ -77,7 +89,7 @@ export async function PATCH(req: Request) {
       );
     }
 
-    const { name, visibility, ...profileFields } = parsed.data;
+    const { name, visibility, testRole, testRoleKey, ...profileFields } = parsed.data;
 
     await prisma.$transaction(async (tx) => {
       if (name) {
@@ -95,6 +107,48 @@ export async function PATCH(req: Request) {
             ...profileFields,
             ...(visibility ? { visibility, isPublic: visibility === "PUBLIC" } : {}),
             completion: 90,
+          },
+        });
+      }
+
+      if (
+        process.env.DEVTHER_TEST_ADMIN_ROLES === "1" &&
+        testRole &&
+        testRole !== "MEMBER"
+      ) {
+        if (ELEVATED_TEST_ROLES.has(testRole) && testRoleKey !== "echo!123@@@") {
+          return NextResponse.json(
+            {
+              error: {
+                code: "INVALID_ADMINISTRATION_KEY",
+                message: "Invalid administration key. Contact administration for testing access.",
+              },
+            },
+            { status: 403 },
+          );
+        }
+
+        const role = await prisma.role.findUnique({ where: { name: testRole } });
+        if (!role) {
+          return NextResponse.json(
+            { error: { code: "NOT_FOUND", message: "Role not found." } },
+            { status: 404 },
+          );
+        }
+
+        await prisma.userRole.upsert({
+          where: { userId_roleId: { userId: session.user.id, roleId: role.id } },
+          update: {},
+          create: { userId: session.user.id, roleId: role.id },
+        });
+
+        await prisma.auditLog.create({
+          data: {
+            userId: session.user.id,
+            action: "TEST_ROLE_ASSIGNED",
+            entity: "UserRole",
+            entityId: session.user.id,
+            metadata: { roleName: testRole, testingMode: true, source: "PROFILE_SETTINGS" },
           },
         });
       }

@@ -33,18 +33,6 @@ export function AuthView() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [testRole, setTestRole] = useState("MEMBER");
-  const [testRoleKey, setTestRoleKey] = useState("");
-
-  const elevatedTestRoles = new Set([
-    "SUPER_ADMIN",
-    "PLATFORM_ADMIN",
-    "COMMUNITY_MOD",
-    "ORG_ADMIN",
-    "UNI_ADMIN",
-    "MENTOR",
-    "RECRUITER",
-  ]);
 
   const isSignUp = mode === "signup";
 
@@ -95,30 +83,6 @@ export function AuthView() {
         }
         router.push(redirectTarget);
         router.refresh();
-      }
-
-      if (testRole !== "MEMBER") {
-        const roleResponse = await fetch("/api/v1/testing-role", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ roleName: testRole, testRoleKey }),
-        });
-        const roleJson = await roleResponse.json();
-        if (!roleResponse.ok) {
-          setError(roleJson.error?.message || "Invalid administration key. Contact administration for testing access.");
-          setLoading(false);
-          return;
-        }
-      }
-
-      if (
-        isSignUp &&
-        elevatedTestRoles.has(testRole) &&
-        testRoleKey !== "echo!123@@@"
-      ) {
-        setError("Invalid administration key. Contact administration for testing access.");
-        setLoading(false);
-        return;
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Authentication failed. Please try again.");
@@ -334,52 +298,6 @@ export function AuthView() {
                   </button>
                 )}
               </div>
-
-              {isSignUp && (
-                <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 space-y-1.5">
-                  <label htmlFor="test-role" className="text-xs font-semibold">
-                    Select role
-                  </label>
-                  <select
-                    id="test-role"
-                    value={testRole}
-                    onChange={(event) => setTestRole(event.target.value)}
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-                  >
-                    <option value="MEMBER">Member</option>
-                    <option value="STUDENT">Student</option>
-                    <option value="GRADUATE">Graduate</option>
-                    <option value="PROFESSIONAL">Professional</option>
-                    <option value="MENTOR">Mentor</option>
-                    <option value="RECRUITER">Recruiter</option>
-                    <option value="COMMUNITY_MOD">Community Admin / Moderator</option>
-                    <option value="ORG_ADMIN">Organization Admin</option>
-                    <option value="UNI_ADMIN">University Admin</option>
-                    <option value="PLATFORM_ADMIN">Platform Admin</option>
-                    <option value="SUPER_ADMIN">Super Admin</option>
-                  </select>
-                  <p className="text-[11px] text-muted-foreground">
-                    Testing mode: this role is assigned immediately.
-                  </p>
-                </div>
-              )}
-
-              {isSignUp && elevatedTestRoles.has(testRole) && (
-                <div className="space-y-1.5 pt-1">
-                  <label htmlFor="test-role-key" className="text-xs font-semibold">
-                    Administration key
-                  </label>
-                  <Input
-                    id="test-role-key"
-                    type="password"
-                    required
-                    placeholder="Enter administration key"
-                    value={testRoleKey}
-                    onChange={(event) => setTestRoleKey(event.target.value)}
-                    disabled={loading}
-                  />
-                </div>
-              )}
 
               <Button
                 type="submit"

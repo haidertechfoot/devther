@@ -33,19 +33,6 @@ export function OnboardingClient({
         .slice(0, 20) ||
       ""
   );
-  const [status, setStatus] = useState<"STUDENT" | "GRADUATE" | "PROFESSIONAL">("STUDENT");
-  const [testRole, setTestRole] = useState("MEMBER");
-  const [testRoleKey, setTestRoleKey] = useState("");
-  const elevatedTestRoles = new Set([
-    "SUPER_ADMIN",
-    "PLATFORM_ADMIN",
-    "COMMUNITY_MOD",
-    "ORG_ADMIN",
-    "UNI_ADMIN",
-    "MENTOR",
-    "RECRUITER",
-  ]);
-  const [headline, setHeadline] = useState("");
   const [country, setCountry] = useState("");
   const [timezone, setTimezone] = useState(
     Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
@@ -66,15 +53,11 @@ export function OnboardingClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           username: username.trim().toLowerCase(),
-          status,
-          headline: headline.trim() || "DEVTHER Member",
           bio: bio.trim() || "",
           country: country.trim() || "Global",
           timezone: timezone.trim() || "UTC",
           skills: skillsRaw.split(",").map((s) => s.trim()).filter(Boolean),
           interests: interestsRaw.split(",").map((s) => s.trim()).filter(Boolean),
-          testRole: testRole,
-          testRoleKey,
         }),
       });
       const json = await res.json();
@@ -129,46 +112,23 @@ export function OnboardingClient({
               }
             />
           </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold">Current stage</label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value as any)}
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="STUDENT">University Student</option>
-              <option value="GRADUATE">Recent Graduate / Early Career</option>
-              <option value="PROFESSIONAL">Industry Professional</option>
-            </select>
-          </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold">Headline</label>
+          <label className="text-xs font-semibold">Country / Region</label>
           <Input
-            placeholder="e.g. CS Undergrad · Building TypeScript & Postgres tools"
-            value={headline}
-            onChange={(e) => setHeadline(e.target.value)}
+            placeholder="e.g. Pakistan, Germany, Nigeria"
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
           />
         </div>
-
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold">Country / Region</label>
-            <Input
-              placeholder="e.g. Pakistan, Germany, Nigeria"
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold">Time zone</label>
-            <Input
-              className="mono text-xs"
-              value={timezone}
-              onChange={(e) => setTimezone(e.target.value)}
-            />
-          </div>
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold">Time zone</label>
+          <Input
+            className="mono text-xs"
+            value={timezone}
+            onChange={(e) => setTimezone(e.target.value)}
+          />
         </div>
 
         <div className="space-y-1.5">
@@ -196,45 +156,6 @@ export function OnboardingClient({
             onChange={(e) => setBio(e.target.value)}
           />
         </div>
-
-        {testingMode && (
-          <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 space-y-1.5">
-            <label className="text-xs font-semibold">Select Role</label>
-            <select
-              value={testRole}
-              onChange={(event) => setTestRole(event.target.value)}
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="MEMBER">Member</option>
-              <option value="STUDENT">Student</option>
-              <option value="GRADUATE">Graduate</option>
-              <option value="PROFESSIONAL">Professional</option>
-              <option value="MENTOR">Mentor</option>
-              <option value="RECRUITER">Recruiter</option>
-              <option value="COMMUNITY_MOD">Community Admin / Moderator</option>
-              <option value="ORG_ADMIN">Organization Admin</option>
-              <option value="UNI_ADMIN">University Admin</option>
-              <option value="PLATFORM_ADMIN">Platform Admin</option>
-              <option value="SUPER_ADMIN">Super Admin</option>
-            </select>
-            <p className="text-[11px] text-muted-foreground">
-              Testing mode only. Remove this selector before public launch.
-            </p>
-
-            {elevatedTestRoles.has(testRole) && (
-              <div className="space-y-1.5 pt-1">
-                <label className="text-xs font-semibold">Administration key</label>
-                <Input
-                  type="password"
-                  required
-                  placeholder="Enter administration key"
-                  value={testRoleKey}
-                  onChange={(event) => setTestRoleKey(event.target.value)}
-                />
-              </div>
-            )}
-          </div>
-        )}
 
         <div className="flex items-center justify-between pt-2">
           <Button

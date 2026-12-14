@@ -39,7 +39,23 @@ async function SettingsLoader() {
 
   if (!user) redirect("/auth");
 
-  return <SettingsClient user={user} />;
+  const roles = await prisma.role.findMany({
+    orderBy: { name: "asc" },
+    select: { name: true },
+  });
+  const currentRoles = await prisma.userRole.findMany({
+    where: { userId: session.user.id },
+    select: { role: { select: { name: true } } },
+  });
+
+  return (
+    <SettingsClient
+      user={user}
+      availableRoles={roles.map((role) => role.name)}
+      currentRoles={currentRoles.map((entry) => entry.role.name)}
+      testingMode={process.env.DEVTHER_TEST_ADMIN_ROLES === "1"}
+    />
+  );
 }
 
 export default function SettingsPage() {

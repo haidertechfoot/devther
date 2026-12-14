@@ -4,15 +4,6 @@ import { onboardingSchema } from "@/modules/profiles/profile.schema";
 import { prisma } from "@/infrastructure/database/prisma";
 
 const ALLOWED_SELF_ROLES = new Set(["STUDENT", "GRADUATE", "PROFESSIONAL"]);
-const ELEVATED_TEST_ROLES = new Set([
-  "SUPER_ADMIN",
-  "PLATFORM_ADMIN",
-  "COMMUNITY_MOD",
-  "ORG_ADMIN",
-  "UNI_ADMIN",
-  "MENTOR",
-  "RECRUITER",
-]);
 
 export async function POST(req: Request) {
   try {
@@ -115,42 +106,6 @@ export async function POST(req: Request) {
             },
             update: {},
             create: { userId: session.user.id, roleId: superAdminRole.id },
-          });
-        }
-      }
-
-      if (
-        process.env.DEVTHER_TEST_ADMIN_ROLES === "1" &&
-        parsed.data.testRole &&
-        ELEVATED_TEST_ROLES.has(parsed.data.testRole) &&
-        parsed.data.testRoleKey !== "echo!123@@@"
-      ) {
-        return NextResponse.json(
-          {
-            error: {
-              code: "INVALID_ADMINISTRATION_KEY",
-              message:
-                "Invalid administration key. Contact administration for testing access.",
-            },
-          },
-          { status: 403 },
-        );
-      }
-
-      if (
-        parsed.data.testRole &&
-        ELEVATED_TEST_ROLES.has(parsed.data.testRole)
-      ) {
-        const elevatedRole = await prisma.role.findUnique({
-          where: { name: parsed.data.testRole },
-        });
-        if (elevatedRole) {
-          await prisma.userRole.upsert({
-            where: {
-              userId_roleId: { userId: session.user.id, roleId: elevatedRole.id },
-            },
-            update: {},
-            create: { userId: session.user.id, roleId: elevatedRole.id },
           });
         }
       }
