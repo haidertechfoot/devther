@@ -1,13 +1,22 @@
 import { prisma } from "./prisma";
 
 async function main() {
+  if (process.env.DEVTHER_RUN_DEMO_SEED !== "1") {
+    throw new Error(
+      "Demo seeding is disabled. Use npm run db:seed:clean to remove demo fixtures.",
+    );
+  }
+
   console.log("Seeding DEVTHER platform data...");
 
   // 1. Seed Roles & Permissions (Blueprint Section 9)
   const roles = [
     { name: "STUDENT", description: "Current university student" },
     { name: "GRADUATE", description: "Recent graduate / early-career" },
-    { name: "PROFESSIONAL", description: "Industry software engineer / professional" },
+    {
+      name: "PROFESSIONAL",
+      description: "Industry software engineer / professional",
+    },
     { name: "MENTOR", description: "Approved technical mentor" },
     { name: "EDUCATOR", description: "University educator / faculty" },
     { name: "RECRUITER", description: "Scoped organization recruiter" },
@@ -15,7 +24,10 @@ async function main() {
     { name: "COMMUNITY_MOD", description: "Community moderator" },
     { name: "UNI_ADMIN", description: "University administrator" },
     { name: "PLATFORM_ADMIN", description: "Platform administrator" },
-    { name: "SUPER_ADMIN", description: "Super administrator with all permissions" },
+    {
+      name: "SUPER_ADMIN",
+      description: "Super administrator with all permissions",
+    },
   ];
 
   for (const role of roles) {
@@ -33,16 +45,34 @@ async function main() {
     { action: "posts.create", description: "Create discussions and showcases" },
     { action: "posts.update.own", description: "Edit own posts" },
     { action: "posts.delete.own", description: "Delete own posts" },
-    { action: "posts.moderate.scoped", description: "Moderate scoped community posts" },
+    {
+      action: "posts.moderate.scoped",
+      description: "Moderate scoped community posts",
+    },
     { action: "communities.create", description: "Create communities" },
-    { action: "communities.manage.scoped", description: "Manage community settings & members" },
-    { action: "jobs.create.organization", description: "Draft organization jobs" },
-    { action: "jobs.publish.organization", description: "Publish organization jobs" },
-    { action: "applications.read.organization", description: "Review org applications" },
+    {
+      action: "communities.manage.scoped",
+      description: "Manage community settings & members",
+    },
+    {
+      action: "jobs.create.organization",
+      description: "Draft organization jobs",
+    },
+    {
+      action: "jobs.publish.organization",
+      description: "Publish organization jobs",
+    },
+    {
+      action: "applications.read.organization",
+      description: "Review org applications",
+    },
     { action: "mentorship.offer", description: "Offer mentorship" },
     { action: "mentorship.request", description: "Request mentorship" },
     { action: "admin.dashboard.read", description: "Access admin dashboard" },
-    { action: "admin.reports.resolve", description: "Resolve moderation reports" },
+    {
+      action: "admin.reports.resolve",
+      description: "Resolve moderation reports",
+    },
     { action: "admin.audit.read", description: "Read append-only audit logs" },
   ];
 
@@ -65,9 +95,18 @@ async function main() {
       country: "Pakistan",
       timezone: "Asia/Karachi",
       status: "PROFESSIONAL",
-      skills: ["TypeScript", "Next.js", "PostgreSQL", "Prisma", "System Design"],
+      skills: [
+        "TypeScript",
+        "Next.js",
+        "PostgreSQL",
+        "Prisma",
+        "System Design",
+      ],
       interests: ["Developer Tools", "Open Source", "EdTech"],
-      goals: ["Connect students with real engineering mentors", "Scale open communities"],
+      goals: [
+        "Connect students with real engineering mentors",
+        "Scale open communities",
+      ],
       github: "https://github.com/devther",
       roleNames: ["PROFESSIONAL", "MENTOR", "PLATFORM_ADMIN"],
     },
@@ -75,7 +114,8 @@ async function main() {
       email: "maya@devther.dev",
       name: "Maya Lin",
       username: "mayalin",
-      headline: "Senior Staff Engineer @ CloudScale · Distributed Systems Mentor",
+      headline:
+        "Senior Staff Engineer @ CloudScale · Distributed Systems Mentor",
       bio: "10+ years building low-latency data pipelines and mentoring university grads transitioning into backend engineering.",
       country: "Singapore",
       timezone: "Asia/Singapore",
@@ -97,7 +137,10 @@ async function main() {
       status: "STUDENT",
       skills: ["React", "TypeScript", "Python", "FastAPI", "Docker"],
       interests: ["AI Agents", "Web Performance", "Hackathons"],
-      goals: ["Land summer software engineering internship", "Ship 3 open-source tools"],
+      goals: [
+        "Land summer software engineering internship",
+        "Ship 3 open-source tools",
+      ],
       github: "https://github.com/daniel-okonkwo",
       roleNames: ["STUDENT"],
     },
@@ -180,10 +223,30 @@ async function main() {
 
   // 3. Seed Universities & Organizations
   const universities = [
-    { name: "MIT Computer Science & AI", domain: "mit.edu", country: "United States", verified: true },
-    { name: "ETH Zurich Informatics", domain: "ethz.ch", country: "Switzerland", verified: true },
-    { name: "NUST School of Electrical & CS", domain: "nust.edu.pk", country: "Pakistan", verified: true },
-    { name: "University of Lagos Engineering", domain: "unilag.edu.ng", country: "Nigeria", verified: true },
+    {
+      name: "MIT Computer Science & AI",
+      domain: "mit.edu",
+      country: "United States",
+      verified: true,
+    },
+    {
+      name: "ETH Zurich Informatics",
+      domain: "ethz.ch",
+      country: "Switzerland",
+      verified: true,
+    },
+    {
+      name: "NUST School of Electrical & CS",
+      domain: "nust.edu.pk",
+      country: "Pakistan",
+      verified: true,
+    },
+    {
+      name: "University of Lagos Engineering",
+      domain: "unilag.edu.ng",
+      country: "Nigeria",
+      verified: true,
+    },
   ];
 
   for (const uni of universities) {
@@ -261,7 +324,11 @@ async function main() {
       visibility: "PUBLIC",
       description:
         "For students preparing for verified software engineering internships. Share resume reviews, interview prep, and build logs.",
-      rules: ["Be constructive with resume feedback", "No spam or affiliate links", "Share real interview learnings"],
+      rules: [
+        "Be constructive with resume feedback",
+        "No spam or affiliate links",
+        "Share real interview learnings",
+      ],
     },
     {
       name: "Next.js & TypeScript",
@@ -270,7 +337,10 @@ async function main() {
       visibility: "PUBLIC",
       description:
         "App Router architecture, React Server Components, type-safe APIs, and production deployment patterns.",
-      rules: ["Include reproducible code snippets", "Mark solved threads clearly"],
+      rules: [
+        "Include reproducible code snippets",
+        "Mark solved threads clearly",
+      ],
     },
     {
       name: "Backend & Postgres",
@@ -279,7 +349,10 @@ async function main() {
       visibility: "PUBLIC",
       description:
         "Database schema modeling, indexing, Prisma migrations, transactions, queues, and scaling modular monoliths.",
-      rules: ["Post EXPLAIN ANALYZE when asking about slow queries", "Keep discussions practical"],
+      rules: [
+        "Post EXPLAIN ANALYZE when asking about slow queries",
+        "Keep discussions practical",
+      ],
     },
     {
       name: "AI Engineering & Agents",
@@ -314,7 +387,12 @@ async function main() {
   for (const c of communitiesData) {
     const comm = await prisma.community.upsert({
       where: { slug: c.slug },
-      update: { description: c.description, category: c.category, visibility: c.visibility, rules: c.rules },
+      update: {
+        description: c.description,
+        category: c.category,
+        visibility: c.visibility,
+        rules: c.rules,
+      },
       create: c,
     });
     communitiesBySlug[c.slug] = comm.id;
@@ -326,7 +404,11 @@ async function main() {
         await prisma.communityMembership.upsert({
           where: { userId_communityId: { userId: uid, communityId: comm.id } },
           update: {},
-          create: { userId: uid, communityId: comm.id, role: uname === "haider" ? "OWNER" : "MEMBER" },
+          create: {
+            userId: uid,
+            communityId: comm.id,
+            role: uname === "haider" ? "OWNER" : "MEMBER",
+          },
         });
       }
     }
@@ -353,7 +435,8 @@ async function main() {
         authorId: usersByUsername.daniel_cs,
         communityId: communitiesBySlug["internship"],
         type: "DISCUSSION",
-        title: "Shipped my first full-stack campus project tracker before finals",
+        title:
+          "Shipped my first full-stack campus project tracker before finals",
         content:
           "Took 3 weekends using Next.js App Router, Prisma, and Neon Postgres. Biggest lesson: design your authorization rules and database unique constraints on day one rather than bolting them on later.",
         tags: ["CampusToIndustry", "BuildInPublic", "Prisma"],
@@ -364,7 +447,8 @@ async function main() {
       data: {
         postId: post2.id,
         authorId: usersByUsername.mayalin,
-        content: "Clean execution! Adding unique constraints at the DB layer prevents so many race conditions in production.",
+        content:
+          "Clean execution! Adding unique constraints at the DB layer prevents so many race conditions in production.",
       },
     });
 
@@ -373,7 +457,8 @@ async function main() {
         authorId: usersByUsername.daniel_cs,
         communityId: communitiesBySlug["backend-postgres"],
         type: "QUESTION",
-        title: "How to prevent event overbooking under concurrent registrations in PostgreSQL?",
+        title:
+          "How to prevent event overbooking under concurrent registrations in PostgreSQL?",
         content:
           "When 50 students click Register at the exact same millisecond for a workshop capped at 30 seats, a naive SELECT count(*) followed by INSERT lets extra rows slip through. What is the cleanest Prisma transaction pattern?",
         codeSnippet: `await prisma.$transaction(async (tx) => {\n  const count = await tx.eventRegistration.count({ where: { eventId } });\n  if (count >= event.capacity) throw new Error("Full");\n});`,
@@ -386,7 +471,8 @@ async function main() {
         postId: qPost1.id,
         authorId: usersByUsername.daniel_cs,
         expectedBehavior: "Never exceed capacity even under parallel requests.",
-        actualBehavior: "Concurrent requests both read count = 29 and insert row 30 & 31.",
+        actualBehavior:
+          "Concurrent requests both read count = 29 and insert row 30 & 31.",
       },
     });
 
@@ -396,7 +482,7 @@ async function main() {
         authorId: usersByUsername.mayalin,
         isAccepted: true,
         content:
-          "Lock the parent Event row inside your interactive transaction using `SELECT id, capacity FROM \"Event\" WHERE id = $1 FOR UPDATE` via `$queryRaw`, then count existing `REGISTERED` rows and upsert. Because the parent row lock serializes writers for that specific event, capacity can never be exceeded.",
+          'Lock the parent Event row inside your interactive transaction using `SELECT id, capacity FROM "Event" WHERE id = $1 FOR UPDATE` via `$queryRaw`, then count existing `REGISTERED` rows and upsert. Because the parent row lock serializes writers for that specific event, capacity can never be exceeded.',
       },
     });
 
@@ -410,7 +496,8 @@ async function main() {
         authorId: usersByUsername.haider,
         communityId: communitiesBySlug["nextjs-typescript"],
         type: "QUESTION",
-        title: "Best pattern for handling Next.js 16 Cache Components with dynamic auth sessions?",
+        title:
+          "Best pattern for handling Next.js 16 Cache Components with dynamic auth sessions?",
         content:
           "With `cacheComponents: true` enabled in Next.js 16, what is the cleanest way to stream user-specific session UI without blocking static shell prerendering?",
         tags: ["NextJS16", "React19", "Auth"],
@@ -514,9 +601,7 @@ async function main() {
         "Design reproducible eval suites for tool-using agents",
         "Collaborate with community researchers on open datasets",
       ],
-      requirements: [
-        "Experience shipping LLM-backed APIs in production",
-      ],
+      requirements: ["Experience shipping LLM-backed APIs in production"],
     },
   ];
 
@@ -538,7 +623,11 @@ async function main() {
       bio: "Happy to review backend architecture, help with first internship prep, and walk through real system design problems.",
       sessionFormat: "1:1 Video · 30 min",
       languages: ["English", "Mandarin"],
-      topics: ["Resume & Portfolio Review", "System Design", "Backend Internships"],
+      topics: [
+        "Resume & Portfolio Review",
+        "System Design",
+        "Backend Internships",
+      ],
       rating: 4.9,
     },
     {
@@ -573,11 +662,36 @@ async function main() {
       difficulty: "Intermediate",
       hours: 36,
       modules: [
-        { id: "be-1", title: "Relational Modeling & Normalization", duration: "4h", summary: "Design UUID schemas, foreign keys, and unique invariants." },
-        { id: "be-2", title: "SQL Indexing & Query Plans", duration: "6h", summary: "Read EXPLAIN ANALYZE and eliminate N+1 queries." },
-        { id: "be-3", title: "Authentication, RBAC & Object-Level Auth", duration: "8h", summary: "Prevent BOLA/IDOR and enforce server-side scoping." },
-        { id: "be-4", title: "Queues, Idempotency & Background Workers", duration: "8h", summary: "Handle retries safely with transactional outbox patterns." },
-        { id: "be-5", title: "Observability, Rate Limits & Launch", duration: "10h", summary: "Structured logging, metrics, and production runbooks." },
+        {
+          id: "be-1",
+          title: "Relational Modeling & Normalization",
+          duration: "4h",
+          summary: "Design UUID schemas, foreign keys, and unique invariants.",
+        },
+        {
+          id: "be-2",
+          title: "SQL Indexing & Query Plans",
+          duration: "6h",
+          summary: "Read EXPLAIN ANALYZE and eliminate N+1 queries.",
+        },
+        {
+          id: "be-3",
+          title: "Authentication, RBAC & Object-Level Auth",
+          duration: "8h",
+          summary: "Prevent BOLA/IDOR and enforce server-side scoping.",
+        },
+        {
+          id: "be-4",
+          title: "Queues, Idempotency & Background Workers",
+          duration: "8h",
+          summary: "Handle retries safely with transactional outbox patterns.",
+        },
+        {
+          id: "be-5",
+          title: "Observability, Rate Limits & Launch",
+          duration: "10h",
+          summary: "Structured logging, metrics, and production runbooks.",
+        },
       ],
     },
     {
@@ -589,10 +703,30 @@ async function main() {
       difficulty: "Beginner to Intermediate",
       hours: 28,
       modules: [
-        { id: "fe-1", title: "App Router, Server vs Client Components", duration: "5h", summary: "Stream dynamic UI cleanly with Suspense." },
-        { id: "fe-2", title: "Design Systems & WCAG 2.2 Accessibility", duration: "6h", summary: "Keyboard navigation, focus states, and semantic markup." },
-        { id: "fe-3", title: "End-to-End Type Safety with Zod & DTOs", duration: "7h", summary: "Validate payloads and never leak internal DB fields." },
-        { id: "fe-4", title: "Testing with Vitest & Playwright", duration: "10h", summary: "Test critical user journeys before shipping." },
+        {
+          id: "fe-1",
+          title: "App Router, Server vs Client Components",
+          duration: "5h",
+          summary: "Stream dynamic UI cleanly with Suspense.",
+        },
+        {
+          id: "fe-2",
+          title: "Design Systems & WCAG 2.2 Accessibility",
+          duration: "6h",
+          summary: "Keyboard navigation, focus states, and semantic markup.",
+        },
+        {
+          id: "fe-3",
+          title: "End-to-End Type Safety with Zod & DTOs",
+          duration: "7h",
+          summary: "Validate payloads and never leak internal DB fields.",
+        },
+        {
+          id: "fe-4",
+          title: "Testing with Vitest & Playwright",
+          duration: "10h",
+          summary: "Test critical user journeys before shipping.",
+        },
       ],
     },
     {
@@ -604,10 +738,31 @@ async function main() {
       difficulty: "Advanced",
       hours: 32,
       modules: [
-        { id: "ai-1", title: "Structured Outputs & Schema Guardrails", duration: "6h", summary: "Enforce deterministic tool schemas in production." },
-        { id: "ai-2", title: "Hybrid Search (PGVector + BM25)", duration: "8h", summary: "Combine semantic embeddings with full-text Postgres search." },
-        { id: "ai-3", title: "Automated Evals & Regression Suites", duration: "10h", summary: "Measure accuracy, latency, and cost per prompt change." },
-        { id: "ai-4", title: "Guardrails, Rate Limits & Cost Controls", duration: "8h", summary: "Protect production budgets and user safety." },
+        {
+          id: "ai-1",
+          title: "Structured Outputs & Schema Guardrails",
+          duration: "6h",
+          summary: "Enforce deterministic tool schemas in production.",
+        },
+        {
+          id: "ai-2",
+          title: "Hybrid Search (PGVector + BM25)",
+          duration: "8h",
+          summary:
+            "Combine semantic embeddings with full-text Postgres search.",
+        },
+        {
+          id: "ai-3",
+          title: "Automated Evals & Regression Suites",
+          duration: "10h",
+          summary: "Measure accuracy, latency, and cost per prompt change.",
+        },
+        {
+          id: "ai-4",
+          title: "Guardrails, Rate Limits & Cost Controls",
+          duration: "8h",
+          summary: "Protect production budgets and user safety.",
+        },
       ],
     },
   ];
@@ -625,8 +780,10 @@ async function main() {
     {
       slug: "devther-open-cli",
       title: "DEVTHER Open CLI",
-      description: "Command-line companion for syncing campus hackathon submissions and portfolio repos directly to DEVTHER.",
-      goals: "Ship v1.0 with GitHub Actions integration and zero-config project verification.",
+      description:
+        "Command-line companion for syncing campus hackathon submissions and portfolio repos directly to DEVTHER.",
+      goals:
+        "Ship v1.0 with GitHub Actions integration and zero-config project verification.",
       stack: ["TypeScript", "Node.js", "Zod", "GitHub API"],
       roles: ["CLI Maintainer", "Docs Writer"],
       status: "RECRUITING",
@@ -636,7 +793,8 @@ async function main() {
     {
       slug: "campus-study-sync",
       title: "Campus Study Sync",
-      description: "Peer study room scheduler and shared Pomodoro roadmap tracker for university CS cohorts.",
+      description:
+        "Peer study room scheduler and shared Pomodoro roadmap tracker for university CS cohorts.",
       goals: "Support 50+ university calendars with timezone-aware reminders.",
       stack: ["Next.js", "PostgreSQL", "Tailwind CSS", "Prisma"],
       roles: ["Frontend Engineer", "UI Designer"],
@@ -646,8 +804,10 @@ async function main() {
     {
       slug: "pg-index-advisor",
       title: "PG Index Advisor",
-      description: "Lightweight CLI & web visualizer that parses EXPLAIN ANALYZE JSON and recommends composite indexes.",
-      goals: "Help student developers understand database query performance visually.",
+      description:
+        "Lightweight CLI & web visualizer that parses EXPLAIN ANALYZE JSON and recommends composite indexes.",
+      goals:
+        "Help student developers understand database query performance visually.",
       stack: ["Rust", "WebAssembly", "React"],
       roles: ["Rust Contributor", "QA Tester"],
       status: "SHIPPED",
@@ -664,9 +824,18 @@ async function main() {
 
     if (usersByUsername.haider) {
       await prisma.projectMember.upsert({
-        where: { userId_projectId: { userId: usersByUsername.haider, projectId: created.id } },
+        where: {
+          userId_projectId: {
+            userId: usersByUsername.haider,
+            projectId: created.id,
+          },
+        },
         update: {},
-        create: { userId: usersByUsername.haider, projectId: created.id, role: "Owner" },
+        create: {
+          userId: usersByUsername.haider,
+          projectId: created.id,
+          role: "Owner",
+        },
       });
     }
   }
@@ -683,7 +852,8 @@ async function main() {
     {
       slug: "global-campus-to-industry-hackathon",
       title: "Global Campus-to-Industry Weekend Hackathon",
-      description: "48-hour open build sprint pairing university students with industry mentors to ship production-ready tools.",
+      description:
+        "48-hour open build sprint pairing university students with industry mentors to ship production-ready tools.",
       category: "Hackathon",
       organizerName: "DEVTHER Community",
       startTime: daysFromNow(7, 48).start,
@@ -696,7 +866,8 @@ async function main() {
     {
       slug: "system-design-live-teardown",
       title: "System Design Live Teardown: Designing Rate Limiters & Queues",
-      description: "Interactive architecture walkthrough with Maya Lin covering token buckets, Redis/Postgres trade-offs, and interview tips.",
+      description:
+        "Interactive architecture walkthrough with Maya Lin covering token buckets, Redis/Postgres trade-offs, and interview tips.",
       category: "Workshop",
       organizerName: "CloudScale Systems",
       startTime: daysFromNow(12, 2).start,
@@ -709,7 +880,8 @@ async function main() {
     {
       slug: "berlin-early-career-builders-meetup",
       title: "Berlin Early-Career Builders & Recruiters Meetup",
-      description: "Lightning demos from recent grads, portfolio critiques, and informal networking with hiring engineering managers.",
+      description:
+        "Lightning demos from recent grads, portfolio critiques, and informal networking with hiring engineering managers.",
       category: "Meetup",
       organizerName: "Vercel Labs Berlin",
       startTime: daysFromNow(20, 3).start,
