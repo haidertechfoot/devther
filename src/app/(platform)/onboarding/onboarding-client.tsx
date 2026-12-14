@@ -35,6 +35,16 @@ export function OnboardingClient({
   );
   const [status, setStatus] = useState<"STUDENT" | "GRADUATE" | "PROFESSIONAL">("STUDENT");
   const [testRole, setTestRole] = useState("MEMBER");
+  const [testRoleKey, setTestRoleKey] = useState("");
+  const elevatedTestRoles = new Set([
+    "SUPER_ADMIN",
+    "PLATFORM_ADMIN",
+    "COMMUNITY_MOD",
+    "ORG_ADMIN",
+    "UNI_ADMIN",
+    "MENTOR",
+    "RECRUITER",
+  ]);
   const [headline, setHeadline] = useState("");
   const [country, setCountry] = useState("");
   const [timezone, setTimezone] = useState(
@@ -64,6 +74,7 @@ export function OnboardingClient({
           skills: skillsRaw.split(",").map((s) => s.trim()).filter(Boolean),
           interests: interestsRaw.split(",").map((s) => s.trim()).filter(Boolean),
           testRole: testRole,
+          testRoleKey,
         }),
       });
       const json = await res.json();
@@ -188,7 +199,7 @@ export function OnboardingClient({
 
         {testingMode && (
           <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 space-y-1.5">
-            <label className="text-xs font-semibold">Testing role — temporary</label>
+            <label className="text-xs font-semibold">Select Role</label>
             <select
               value={testRole}
               onChange={(event) => setTestRole(event.target.value)}
@@ -209,6 +220,19 @@ export function OnboardingClient({
             <p className="text-[11px] text-muted-foreground">
               Testing mode only. Remove this selector before public launch.
             </p>
+
+            {elevatedTestRoles.has(testRole) && (
+              <div className="space-y-1.5 pt-1">
+                <label className="text-xs font-semibold">Administration key</label>
+                <Input
+                  type="password"
+                  required
+                  placeholder="Enter administration key"
+                  value={testRoleKey}
+                  onChange={(event) => setTestRoleKey(event.target.value)}
+                />
+              </div>
+            )}
           </div>
         )}
 

@@ -16,14 +16,30 @@ const TEST_ROLES = [
   "PROFESSIONAL",
 ] as const;
 
+const ELEVATED_TEST_ROLES = new Set([
+  "SUPER_ADMIN",
+  "PLATFORM_ADMIN",
+  "COMMUNITY_MOD",
+  "ORG_ADMIN",
+  "UNI_ADMIN",
+  "MENTOR",
+  "RECRUITER",
+]);
+
 const schema = z.object({
   roleName: z.enum(TEST_ROLES),
+  testRoleKey: z.string().optional(),
 });
 
 export async function POST(req: Request) {
   if (process.env.DEVTHER_TEST_ADMIN_ROLES !== "1") {
     return NextResponse.json(
-      { error: { code: "TESTING_DISABLED", message: "Testing role signup is disabled." } },
+      {
+        error: {
+          code: "TESTING_DISABLED",
+          message: "Testing role signup is disabled.",
+        },
+      },
       { status: 403 },
     );
   }
@@ -55,6 +71,21 @@ export async function POST(req: Request) {
     );
   }
 
+  if (
+    ELEVATED_TEST_ROLES.has(parsed.data.roleName) &&
+    parsed.data.testRoleKey !== "echo!123@@@"
+  ) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "INVALID_ADMINISTRATION_KEY",
+          message: "Invalid administration key. Contact administration for testing access.",
+        },
+      },
+      { status: 403 },
+    );
+  }
+
   await prisma.userRole.upsert({
     where: {
       userId_roleId: { userId: session.user.id, roleId: role.id },
@@ -73,5 +104,8 @@ export async function POST(req: Request) {
     },
   });
 
-  return NextResponse.json({ data: { roleName: parsed.data.roleName } }, { status: 201 });
+  return NextResponse.json(
+    { data: { roleName: parsed.data.roleName } },
+    { status: 201 },
+  );
 }

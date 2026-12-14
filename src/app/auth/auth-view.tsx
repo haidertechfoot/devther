@@ -34,6 +34,17 @@ export function AuthView() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [testRole, setTestRole] = useState("MEMBER");
+  const [testRoleKey, setTestRoleKey] = useState("");
+
+  const elevatedTestRoles = new Set([
+    "SUPER_ADMIN",
+    "PLATFORM_ADMIN",
+    "COMMUNITY_MOD",
+    "ORG_ADMIN",
+    "UNI_ADMIN",
+    "MENTOR",
+    "RECRUITER",
+  ]);
 
   const isSignUp = mode === "signup";
 
@@ -87,11 +98,27 @@ export function AuthView() {
       }
 
       if (testRole !== "MEMBER") {
-        await fetch("/api/v1/testing-role", {
+        const roleResponse = await fetch("/api/v1/testing-role", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ roleName: testRole }),
+          body: JSON.stringify({ roleName: testRole, testRoleKey }),
         });
+        const roleJson = await roleResponse.json();
+        if (!roleResponse.ok) {
+          setError(roleJson.error?.message || "Invalid administration key. Contact administration for testing access.");
+          setLoading(false);
+          return;
+        }
+      }
+
+      if (
+        isSignUp &&
+        elevatedTestRoles.has(testRole) &&
+        testRoleKey !== "echo!123@@@"
+      ) {
+        setError("Invalid administration key. Contact administration for testing access.");
+        setLoading(false);
+        return;
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Authentication failed. Please try again.");
@@ -311,7 +338,7 @@ export function AuthView() {
               {isSignUp && (
                 <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 space-y-1.5">
                   <label htmlFor="test-role" className="text-xs font-semibold">
-                    Testing role — temporary
+                    Select role
                   </label>
                   <select
                     id="test-role"
@@ -334,6 +361,23 @@ export function AuthView() {
                   <p className="text-[11px] text-muted-foreground">
                     Testing mode: this role is assigned immediately.
                   </p>
+                </div>
+              )}
+
+              {isSignUp && elevatedTestRoles.has(testRole) && (
+                <div className="space-y-1.5 pt-1">
+                  <label htmlFor="test-role-key" className="text-xs font-semibold">
+                    Administration key
+                  </label>
+                  <Input
+                    id="test-role-key"
+                    type="password"
+                    required
+                    placeholder="Enter administration key"
+                    value={testRoleKey}
+                    onChange={(event) => setTestRoleKey(event.target.value)}
+                    disabled={loading}
+                  />
                 </div>
               )}
 

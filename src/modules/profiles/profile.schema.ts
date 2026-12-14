@@ -32,6 +32,7 @@ export const onboardingSchema = z.object({
       "PROFESSIONAL",
     ])
     .optional(),
+  testRoleKey: z.string().optional(),
 });
 
 export type OnboardingData = z.infer<typeof onboardingSchema>;
