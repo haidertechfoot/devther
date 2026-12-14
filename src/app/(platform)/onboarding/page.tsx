@@ -23,6 +23,7 @@ async function OnboardingLoader() {
     <OnboardingClient
       defaultName={session.user.name || "builder"}
       existingUsername={profile?.username || null}
+      testingMode={process.env.DEVTHER_TEST_ADMIN_ROLES === "1"}
     />
   );
 }

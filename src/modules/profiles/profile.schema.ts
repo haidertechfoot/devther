@@ -17,6 +17,7 @@ export const onboardingSchema = z.object({
   universityId: z.string().optional(),
   skills: z.array(z.string()).default([]),
   interests: z.array(z.string()).default([]),
+  testRole: z.enum(["SUPER_ADMIN", "PLATFORM_ADMIN", "COMMUNITY_MOD", "ORG_ADMIN", "UNI_ADMIN", "MENTOR", "RECRUITER", "MEMBER", "STUDENT", "GRADUATE", "PROFESSIONAL"]).optional(),
 });
 
 export type OnboardingData = z.infer<typeof onboardingSchema>;

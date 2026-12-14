@@ -89,6 +89,19 @@ export async function POST(req: Request) {
         }
       }
 
+      if (process.env.DEVTHER_TEST_ADMIN_ROLES === "1" && parsed.data.testRole) {
+        const testRole = await prisma.role.findUnique({
+          where: { name: parsed.data.testRole },
+        });
+        if (testRole) {
+          await prisma.userRole.upsert({
+            where: { userId_roleId: { userId: session.user.id, roleId: testRole.id } },
+            update: {},
+            create: { userId: session.user.id, roleId: testRole.id },
+          });
+        }
+      }
+
       return upserted;
     });
 

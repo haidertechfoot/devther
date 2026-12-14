@@ -10,9 +10,11 @@ import { Textarea } from "@/shared/ui/textarea";
 export function OnboardingClient({
   defaultName,
   existingUsername,
+  testingMode,
 }: {
   defaultName: string;
   existingUsername: string | null;
+  testingMode: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -32,6 +34,7 @@ export function OnboardingClient({
       ""
   );
   const [status, setStatus] = useState<"STUDENT" | "GRADUATE" | "PROFESSIONAL">("STUDENT");
+  const [testRole, setTestRole] = useState("MEMBER");
   const [headline, setHeadline] = useState("");
   const [country, setCountry] = useState("");
   const [timezone, setTimezone] = useState(
@@ -60,6 +63,7 @@ export function OnboardingClient({
           timezone: timezone.trim() || "UTC",
           skills: skillsRaw.split(",").map((s) => s.trim()).filter(Boolean),
           interests: interestsRaw.split(",").map((s) => s.trim()).filter(Boolean),
+          testRole: testRole,
         }),
       });
       const json = await res.json();
@@ -181,6 +185,32 @@ export function OnboardingClient({
             onChange={(e) => setBio(e.target.value)}
           />
         </div>
+
+        {testingMode && (
+          <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 space-y-1.5">
+            <label className="text-xs font-semibold">Testing role — temporary</label>
+            <select
+              value={testRole}
+              onChange={(event) => setTestRole(event.target.value)}
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="MEMBER">Member</option>
+              <option value="STUDENT">Student</option>
+              <option value="GRADUATE">Graduate</option>
+              <option value="PROFESSIONAL">Professional</option>
+              <option value="MENTOR">Mentor</option>
+              <option value="RECRUITER">Recruiter</option>
+              <option value="COMMUNITY_MOD">Community Admin / Moderator</option>
+              <option value="ORG_ADMIN">Organization Admin</option>
+              <option value="UNI_ADMIN">University Admin</option>
+              <option value="PLATFORM_ADMIN">Platform Admin</option>
+              <option value="SUPER_ADMIN">Super Admin</option>
+            </select>
+            <p className="text-[11px] text-muted-foreground">
+              Testing mode only. Remove this selector before public launch.
+            </p>
+          </div>
+        )}
 
         <div className="flex items-center justify-between pt-2">
           <Button
