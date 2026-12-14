@@ -11,7 +11,7 @@ export async function POST(req: Request) {
     if (!session?.user?.id) {
       return NextResponse.json(
         { error: { code: "UNAUTHORIZED", message: "Unauthorized" } },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -19,8 +19,14 @@ export async function POST(req: Request) {
     const parsed = onboardingSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message || "Invalid onboarding data" } },
-        { status: 400 }
+        {
+          error: {
+            code: "VALIDATION_ERROR",
+            message:
+              parsed.error.issues[0]?.message || "Invalid onboarding data",
+          },
+        },
+        { status: 400 },
       );
     }
 
@@ -32,7 +38,7 @@ export async function POST(req: Request) {
     if (existingUsername && existingUsername.userId !== session.user.id) {
       return NextResponse.json(
         { error: { code: "CONFLICT", message: "Username already taken" } },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -67,35 +73,55 @@ export async function POST(req: Request) {
       });
 
       if (ALLOWED_SELF_ROLES.has(parsed.data.status)) {
-        const role = await tx.role.findUnique({ where: { name: parsed.data.status } });
+        const role = await tx.role.findUnique({
+          where: { name: parsed.data.status },
+        });
         if (role) {
           await tx.userRole.upsert({
-            where: { userId_roleId: { userId: session.user.id, roleId: role.id } },
+            where: {
+              userId_roleId: { userId: session.user.id, roleId: role.id },
+            },
             update: {},
             create: { userId: session.user.id, roleId: role.id },
           });
         }
       }
 
-      const superAdminEmail = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
-      if (superAdminEmail && session.user.email?.toLowerCase() === superAdminEmail) {
-        const superAdminRole = await prisma.role.findUnique({ where: { name: "SUPER_ADMIN" } });
+      const superAdminEmail =
+        process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+      if (
+        superAdminEmail &&
+        session.user.email?.toLowerCase() === superAdminEmail
+      ) {
+        const superAdminRole = await prisma.role.findUnique({
+          where: { name: "SUPER_ADMIN" },
+        });
         if (superAdminRole) {
           await prisma.userRole.upsert({
-            where: { userId_roleId: { userId: session.user.id, roleId: superAdminRole.id } },
+            where: {
+              userId_roleId: {
+                userId: session.user.id,
+                roleId: superAdminRole.id,
+              },
+            },
             update: {},
             create: { userId: session.user.id, roleId: superAdminRole.id },
           });
         }
       }
 
-      if (process.env.DEVTHER_TEST_ADMIN_ROLES === "1" && parsed.data.testRole) {
+      if (
+        process.env.DEVTHER_TEST_ADMIN_ROLES === "1" &&
+        parsed.data.testRole
+      ) {
         const testRole = await prisma.role.findUnique({
           where: { name: parsed.data.testRole },
         });
         if (testRole) {
           await prisma.userRole.upsert({
-            where: { userId_roleId: { userId: session.user.id, roleId: testRole.id } },
+            where: {
+              userId_roleId: { userId: session.user.id, roleId: testRole.id },
+            },
             update: {},
             create: { userId: session.user.id, roleId: testRole.id },
           });
@@ -109,8 +135,13 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("POST /api/v1/onboarding error:", error);
     return NextResponse.json(
-      { error: { code: "INTERNAL_ERROR", message: "Failed to complete onboarding" } },
-      { status: 500 }
+      {
+        error: {
+          code: "INTERNAL_ERROR",
+          message: "Failed to complete onboarding",
+        },
+      },
+      { status: 500 },
     );
   }
 }
